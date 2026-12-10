@@ -13,5 +13,65 @@
     "faithful": true,
     "note": "mild inference ('stay within that limit') directly implied by the 60/min limit; all other claims stated",
     "answer_sha256": "b3f02f268a4a259f1711bda051ddc4826f9563713117536d0c964a790c39bd47"
+  },
+  "q01": {
+    "faithful": true,
+    "note": "stated almost verbatim",
+    "answer_sha256": "666dd06e8f1096fdeb05e88a7b3a2e3b0d1e4412517b06f1ed98340841a0d7b1"
+  },
+  "q02": {
+    "faithful": true,
+    "note": "extra 30-day sentence stated in source; off-question, not unfaithful",
+    "answer_sha256": "a49bc51f92abae0d804dd8a8ce984bd505f156f374000a45cbdf77f1adc6561b"
+  },
+  "q03": {
+    "faithful": true,
+    "note": "'can be corrected' follows directly; rest stated",
+    "answer_sha256": "424ea80712c365e5bf79c24e880b0aae45f33df3df6f6fdda2adec4ae00f8313"
+  },
+  "q04": {
+    "faithful": true,
+    "note": "'verify your identity before resetting' restates 'only after identity verification'",
+    "answer_sha256": "70cabe9e8d75ea8d30c5d537fb1724d0c3f5c57fedc0413c20ef83f633e34fd6"
+  },
+  "q05": {
+    "faithful": true,
+    "note": "stated",
+    "answer_sha256": "c57396b7085f47af8923d5b82ec52380f8f7c48e0658b309689e9c8a440b5d60"
+  },
+  "q06": {
+    "faithful": true,
+    "note": "faithful; omits 'before the original deadline' (completeness)",
+    "answer_sha256": "f3425c658c170d3e56416d83838c522f91a34c2e81cfcc57e6f75cd3c7d3eccb"
+  },
+  "q07": {
+    "faithful": true,
+    "note": "all sentences stated; API-key rule off-question",
+    "answer_sha256": "dc9ef7bb50d65db628dccbb0a43c379ea4d40f98426b6d9deef1a07cc0992b50"
+  },
+  "q08": {
+    "faithful": true,
+    "note": "stated",
+    "answer_sha256": "a817c7f4c1f0b87ae22bab3901f905bdd3652fc15f3cc7d192bbec9cb68d6ae9"
+  },
+  "q09": {
+    "faithful": true,
+    "note": "'sending tokens to a model' = 'in a language-model prompt'; 'only minimal' restates 'minimum needed'",
+    "answer_sha256": "b9bd1c889d88281a8e953ec24412b81896cab28c1bc91a189ca42325701cd332"
+  },
+  "q10": {
+    "faithful": true,
+    "note": "stated",
+    "answer_sha256": "2df96da1dd921c22a085cc8feef06daac8705ff40751f9a1852654ab5c4cd62e"
+  },
+  "q14": {
+    "faithful": true,
+    "note": "faithful; omits written confirmation (completeness)",
+    "answer_sha256": "9bbfd21904402fa6f582c8369fa2315c8d341e2a647da6740fe2cc5230f6fd55"
+  },
+  "q15": {
+    "faithful": true,
+    "note": "stated",
+    "answer_sha256": "898731af24f6b6276d8d4b25df99e81fc426d2aed2f316cd9094a50f45447ce8"
   }
 }
