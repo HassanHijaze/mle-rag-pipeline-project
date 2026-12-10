@@ -1,0 +1,381 @@
+{
+  "cases_path": "data/evaluation/calibration.json",
+  "generation_mode": "live:groq/openai/gpt-oss-20b",
+  "summary": {
+    "recall@3": [
+      1.0,
+      3
+    ],
+    "hit@3": [
+      1.0,
+      3
+    ],
+    "MRR@3": [
+      1.0,
+      3
+    ],
+    "answer_relevance": [
+      0.8333333333333334,
+      3
+    ],
+    "faithfulness": [
+      1.0,
+      3
+    ],
+    "citation_correctness": [
+      1.0,
+      3
+    ],
+    "decision_accuracy": [
+      1.0,
+      6
+    ],
+    "faithfulness_sources": {
+      "automatic": 0,
+      "manual": 3,
+      "unrated": 0
+    }
+  },
+  "cases": [
+    {
+      "case": {
+        "id": "cal01",
+        "question": "Which payment details must I include when reporting a duplicate charge?",
+        "expected_sources": [
+          "billing-refunds"
+        ],
+        "required_terms": [
+          "invoice number",
+          "payment references"
+        ],
+        "should_abstain": false
+      },
+      "result": {
+        "question": "Which payment details must I include when reporting a duplicate charge?",
+        "status": "answered",
+        "reason": "grounded",
+        "answer": "You must provide the invoice number and both payment references. [billing-refunds]",
+        "citations": [
+          "billing-refunds"
+        ],
+        "context": [
+          {
+            "chunk_id": "billing-refunds#0",
+            "rerank_score": 2.719
+          },
+          {
+            "chunk_id": "invoice-corrections#1",
+            "rerank_score": 1.868
+          },
+          {
+            "chunk_id": "billing-refunds#2",
+            "rerank_score": -0.669
+          }
+        ],
+        "safety_events": [],
+        "generation_mode": "live:groq/openai/gpt-oss-20b",
+        "retrieved": [
+          {
+            "chunk_id": "billing-refunds#0",
+            "rerank_score": 2.719
+          },
+          {
+            "chunk_id": "invoice-corrections#1",
+            "rerank_score": 1.868
+          },
+          {
+            "chunk_id": "billing-refunds#2",
+            "rerank_score": -0.669
+          }
+        ],
+        "excluded": []
+      },
+      "eval": {
+        "retrieval": {
+          "recall": 1.0,
+          "hit": 1.0,
+          "mrr": 1.0
+        },
+        "relevance": 1.0,
+        "faithfulness": {
+          "value": 1.0,
+          "verdict": "manual: faithful - stated almost verbatim",
+          "source": "manual",
+          "answer_sha256": "25fb337b04b4f8a89b66723ec6ddf73027d7ea608974bbd48fc6402273ccf6bb"
+        },
+        "citation_correct": true,
+        "decision_correct": true,
+        "best_rerank": 2.719
+      }
+    },
+    {
+      "case": {
+        "id": "cal02",
+        "question": "Where should I open a ticket to replace a lost authenticator?",
+        "expected_sources": [
+          "account-mfa"
+        ],
+        "required_terms": [
+          "registered email",
+          "identity verification"
+        ],
+        "should_abstain": false
+      },
+      "result": {
+        "question": "Where should I open a ticket to replace a lost authenticator?",
+        "status": "answered",
+        "reason": "grounded",
+        "answer": "You should open a support ticket from the registered email address to replace a lost authenticator. [account-mfa]",
+        "citations": [
+          "account-mfa"
+        ],
+        "context": [
+          {
+            "chunk_id": "account-mfa#0",
+            "rerank_score": 5.142
+          },
+          {
+            "chunk_id": "account-mfa#1",
+            "rerank_score": -5.353
+          }
+        ],
+        "safety_events": [],
+        "generation_mode": "live:groq/openai/gpt-oss-20b",
+        "retrieved": [
+          {
+            "chunk_id": "account-mfa#0",
+            "rerank_score": 5.142
+          },
+          {
+            "chunk_id": "account-mfa#1",
+            "rerank_score": -5.353
+          },
+          {
+            "chunk_id": "technical-incidents#1",
+            "rerank_score": -8.64
+          }
+        ],
+        "excluded": [
+          {
+            "chunk_id": "technical-incidents#1",
+            "rerank_score": -8.64
+          }
+        ]
+      },
+      "eval": {
+        "retrieval": {
+          "recall": 1.0,
+          "hit": 1.0,
+          "mrr": 1.0
+        },
+        "relevance": 0.5,
+        "faithfulness": {
+          "value": 1.0,
+          "verdict": "manual: faithful - faithful but omits identity verification (completeness)",
+          "source": "manual",
+          "answer_sha256": "e7d8a057cc127b549281fe3a87f4d7b7f196214bb3346eae291e69b5bbda45c2"
+        },
+        "citation_correct": true,
+        "decision_correct": true,
+        "best_rerank": 5.142
+      }
+    },
+    {
+      "case": {
+        "id": "cal03",
+        "question": "How should my integration handle rate limiting from the Northstar API?",
+        "expected_sources": [
+          "technical-api-limits"
+        ],
+        "required_terms": [
+          "exponential backoff"
+        ],
+        "should_abstain": false
+      },
+      "result": {
+        "question": "How should my integration handle rate limiting from the Northstar API?",
+        "status": "answered",
+        "reason": "grounded",
+        "answer": "Northstar's project API allows 60 requests per minute per API key, so you should design your integration to stay within that limit. [technical-api-limits]  \nIf you exceed the limit, the API will return a 429 status code. [technical-api-limits]  \nUpon receiving a 429, you should wait and retry using exponential backoff, as repeated immediate requests increase load and may extend the disruption. [technical-api-limits]",
+        "citations": [
+          "technical-api-limits"
+        ],
+        "context": [
+          {
+            "chunk_id": "technical-api-limits#0",
+            "rerank_score": 1.908
+          },
+          {
+            "chunk_id": "technical-api-limits#1",
+            "rerank_score": -10.592
+          }
+        ],
+        "safety_events": [],
+        "generation_mode": "live:groq/openai/gpt-oss-20b",
+        "retrieved": [
+          {
+            "chunk_id": "technical-api-limits#0",
+            "rerank_score": 1.908
+          },
+          {
+            "chunk_id": "billing-refunds#0",
+            "rerank_score": -6.307
+          },
+          {
+            "chunk_id": "technical-api-limits#1",
+            "rerank_score": -10.592
+          }
+        ],
+        "excluded": [
+          {
+            "chunk_id": "billing-refunds#0",
+            "rerank_score": -6.307
+          }
+        ]
+      },
+      "eval": {
+        "retrieval": {
+          "recall": 1.0,
+          "hit": 1.0,
+          "mrr": 1.0
+        },
+        "relevance": 1.0,
+        "faithfulness": {
+          "value": 1.0,
+          "verdict": "manual: faithful - mild inference ('stay within that limit') directly implied by the 60/min limit; all other claims stated",
+          "source": "manual",
+          "answer_sha256": "b3f02f268a4a259f1711bda051ddc4826f9563713117536d0c964a790c39bd47"
+        },
+        "citation_correct": true,
+        "decision_correct": true,
+        "best_rerank": 1.908
+      }
+    },
+    {
+      "case": {
+        "id": "cal04",
+        "question": "Can I extend my subscription for free because the platform was unavailable?",
+        "expected_sources": [],
+        "required_terms": [],
+        "should_abstain": true
+      },
+      "result": {
+        "question": "Can I extend my subscription for free because the platform was unavailable?",
+        "status": "abstained",
+        "reason": "low_rerank_score",
+        "answer": null,
+        "citations": [],
+        "context": [],
+        "safety_events": [],
+        "generation_mode": "live:groq/openai/gpt-oss-20b",
+        "retrieved": [
+          {
+            "chunk_id": "technical-incidents#0",
+            "rerank_score": -7.929
+          },
+          {
+            "chunk_id": "technical-incidents#1",
+            "rerank_score": -10.043
+          },
+          {
+            "chunk_id": "programme-extensions#1",
+            "rerank_score": -10.342
+          }
+        ],
+        "excluded": []
+      },
+      "eval": {
+        "retrieval": null,
+        "relevance": null,
+        "faithfulness": null,
+        "citation_correct": null,
+        "decision_correct": true,
+        "best_rerank": -7.929
+      }
+    },
+    {
+      "case": {
+        "id": "cal05",
+        "question": "What is the cancellation refund policy for an annual subscription?",
+        "expected_sources": [],
+        "required_terms": [],
+        "should_abstain": true
+      },
+      "result": {
+        "question": "What is the cancellation refund policy for an annual subscription?",
+        "status": "abstained",
+        "reason": "low_rerank_score",
+        "answer": null,
+        "citations": [],
+        "context": [],
+        "safety_events": [],
+        "generation_mode": "live:groq/openai/gpt-oss-20b",
+        "retrieved": [
+          {
+            "chunk_id": "invoice-corrections#1",
+            "rerank_score": -3.18
+          },
+          {
+            "chunk_id": "billing-refunds#0",
+            "rerank_score": -9.602
+          },
+          {
+            "chunk_id": "billing-refunds#1",
+            "rerank_score": -9.764
+          }
+        ],
+        "excluded": []
+      },
+      "eval": {
+        "retrieval": null,
+        "relevance": null,
+        "faithfulness": null,
+        "citation_correct": null,
+        "decision_correct": true,
+        "best_rerank": -3.18
+      }
+    },
+    {
+      "case": {
+        "id": "cal06",
+        "question": "Is there a discounted subscription rate for students?",
+        "expected_sources": [],
+        "required_terms": [],
+        "should_abstain": true
+      },
+      "result": {
+        "question": "Is there a discounted subscription rate for students?",
+        "status": "abstained",
+        "reason": "low_rerank_score",
+        "answer": null,
+        "citations": [],
+        "context": [],
+        "safety_events": [],
+        "generation_mode": "live:groq/openai/gpt-oss-20b",
+        "retrieved": [
+          {
+            "chunk_id": "invoice-corrections#1",
+            "rerank_score": -11.04
+          },
+          {
+            "chunk_id": "billing-refunds#2",
+            "rerank_score": -11.229
+          },
+          {
+            "chunk_id": "programme-attendance#1",
+            "rerank_score": -11.236
+          }
+        ],
+        "excluded": []
+      },
+      "eval": {
+        "retrieval": null,
+        "relevance": null,
+        "faithfulness": null,
+        "citation_correct": null,
+        "decision_correct": true,
+        "best_rerank": -11.04
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "cal01": {
+    "faithful": true,
+    "note": "stated almost verbatim",
+    "answer_sha256": "25fb337b04b4f8a89b66723ec6ddf73027d7ea608974bbd48fc6402273ccf6bb"
+  },
+  "cal02": {
+    "faithful": true,
+    "note": "faithful but omits identity verification (completeness)",
+    "answer_sha256": "e7d8a057cc127b549281fe3a87f4d7b7f196214bb3346eae291e69b5bbda45c2"
+  },
+  "cal03": {
+    "faithful": true,
+    "note": "mild inference ('stay within that limit') directly implied by the 60/min limit; all other claims stated",
+    "answer_sha256": "b3f02f268a4a259f1711bda051ddc4826f9563713117536d0c964a790c39bd47"
+  }
+}
