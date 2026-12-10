@@ -1,47 +1,42 @@
-# RAG Pipeline Project
+# RAG Pipeline Project: Northstar Support Assistant
 
-Use this repository as a **template** for your RAG pipeline project. You will build an assistant for the fictional Northstar learning platform support team: search the supplied operational knowledge base, produce cited answers only when evidence supports them, and document where retrieval or generation still fails. Create pull requests in your own copy even if you are working alone, and use them to track your progress.
+A local retrieval-augmented assistant for the fictional Northstar learning platform's support
+team. It searches the approved knowledge base, answers only when the evidence supports an answer,
+cites every answer as `[document_id]`, abstains otherwise, and treats retrieved text as untrusted
+data, never as instructions.
 
-This assignment follows the earlier lessons on retrieval-augmented generation (RAG), vector similarity search, and retrieval evaluation. Unlike the lesson repository, this project asks you to make and justify system decisions in a complete application.
+**Evaluation report:** [reports/evaluation_report.md](reports/evaluation_report.md)
 
-## Learning Objectives
+| Final set (`questions.json`, 16 cases) | extractive (no key) | live (Groq) |
+|---|---|---|
+| decision accuracy | 0.938 | 0.938 |
+| recall@3 / hit@3 / MRR@3 | 0.962 / 1.000 / 1.000 | 0.962 / 1.000 / 1.000 |
+| answer relevance | 0.885 | 0.769 |
+| faithfulness | 1.000 (automatic) | 1.000 (12 manual verdicts) |
 
-By the end of this repository, you should be able to:
+The brief is in [project-description.md](project-description.md).
 
-- Build an end-to-end RAG system that retrieves relevant context and generates accurate, cited answers.
-- Evaluate retrieval with `recall@k` and generation quality with answer relevance and faithfulness checks.
-- Produce an evaluation report documenting retrieval failures, threshold decisions, and evidence-based improvement recommendations.
-
-## Learning Path
+## How it works
 
 ```mermaid
 flowchart TD
-    A["Knowledge<br>base"] --> B["Chunk and<br>preserve metadata"]
-    B --> C["Embed and<br>index"]
-    D["Support question"] --> E["Retrieve<br>evidence"]
+    A["Knowledge base<br>(Markdown)"] --> B["One chunk per paragraph<br>+ metadata"]
+    B --> C["Embed (MiniLM)<br>Qdrant local, cosine"]
+    D["Support question"] --> X{"Injection in<br>question?"}
+    X -->|yes| BI["blocked_input"]
+    X -->|no| E["Cosine top-10"]
     C --> E
-    E --> F{"Accepted safe<br>evidence?"}
-    F -->|Yes| G["Generate<br>cited answer"]
-    F -->|No| J["Abstain"]
-    G --> H["Validate citations<br>and safety"]
-    H --> I["Evaluation<br>report"]
-    J --> I
+    E --> F["Cross-encoder rerank<br>keep top 3"]
+    F --> G{"Best rerank<br>score >= 0?"}
+    G -->|no| J["Abstain"]
+    G -->|yes| H["Drop injected chunks,<br>document-level context"]
+    H --> K["Generate cited answer<br>(extractive or Groq)"]
+    K --> L["Validate citations,<br>leaks, fallback"]
 ```
 
-| File / Folder | Description |
-|---|---|
-| [**Project Description**](project-description.md) | The assignment tasks, suggested workflow, repository layout, and acceptance checklist. |
-
-### Additional Folders and Files
-
-| File / Folder | Description |
-|---|---|
-| [**data/knowledge_base/**](data/knowledge_base/) | Source documents that your pipeline must index. |
-| [**data/evaluation/**](data/evaluation/) | Separate calibration and final evaluation questions. |
-| [**solution/**](solution/README.md) | A separate, runnable reference implementation. |
-| [**.env.example**](.env.example) | Default configuration and optional provider API key placeholders. |
-| [**pyproject.toml**](pyproject.toml) | Project configuration and dependencies. |
-| [**uv.lock**](uv.lock) | Dependency lock file. |
+The frozen settings live in [src/config.py](src/config.py): the pinned embedder and reranker
+revisions, candidate pool 10, final k 3 and rerank threshold R = 0.0. They were chosen on
+`calibration.json` only and frozen as git tag `frozen-v1`. The report explains every choice.
 
 ## Setup
 
@@ -50,100 +45,99 @@ and Python 3.13.17 or a newer 3.13 patch release, as defined in
 [`.python-version`](.python-version).
 
 > [!NOTE]
-> Throughout these steps, text in angle brackets like `<repo-name>` is a **placeholder**. Replace it, including the `< >` brackets, with your own value. For example, `cd <repo-name>` becomes `cd mle-rag-pipeline-project`.
+> Text in angle brackets like `<repo-name>` is a **placeholder**. Replace it, including the
+> `< >` brackets, with your own value.
 
-### 1. Create the Repository from the Template
-
-Click **Use this template** on GitHub.
-
-When creating the repository:
-
-- Set yourself as the **Owner**
-- Choose a repository name
-- Disable **Include all branches**
-- Click **Create repository**
-
-> [!IMPORTANT]
-> If you are working in pairs or groups, only **one person** should complete this step.
-
----
-
-### 2. Add Collaborators (Pairs/Groups Only)
-
-If working with teammates:
-
-1. Open the repository on GitHub
-2. Go to **Settings → Collaborators**
-3. Add your teammates as collaborators
-4. Share the repository link with your team
-
-Teammates should accept the invitation before continuing.
-
----
-
-### 3. Clone the Repository
-
-Copy the SSH URL from the **Code** button on GitHub, then run:
+### 1. Clone the repository and install dependencies
 
 ```bash
 git clone <copied-ssh-url>
-```
-
-The copied SSH URL will look like `git@github.com:<your-username>/<repo-name>.git`.
-
----
-
-### 4. Move into the Project Folder and Install Dependencies
-
-The command below installs all dependencies and creates a virtual environment in `.venv/`.
-
-```bash
 cd <repo-name>
 uv sync
 ```
 
-The project and `solution/` share this environment. Do not create another environment inside `solution/`.
+`uv sync` creates the virtual environment in `.venv/`. The project and `solution/` share this
+environment. Do not create another environment inside `solution/`.
 
----
-
-### 5. Create the Environment File
-
-Copy the template once:
+### 2. Create the environment file
 
 ```bash
 cp .env.example .env
 ```
 
-Leave provider API keys empty to use the deterministic extractive baseline. For live generation, Groq is primary and Mistral is the alternative; select `LLM_PROVIDER` and set its matching key in `.env`. The optional OpenRouter adapter defaults to `google/gemma-4-26b-a4b-it:free`, with `openrouter/free` as a server-side backup configured by `OPENROUTER_FALLBACK_MODEL`. The backup may use different compatible models. Free accounts currently share [50 requests/day across free models](https://openrouter.ai/pricing). For optional direct [Gemma access](https://ai.google.dev/gemma/docs/core/gemma_on_gemini_api) through Google AI Studio, independent of OpenRouter, set `LLM_PROVIDER=google`, `GOOGLE_API_KEY` and `GOOGLE_MODEL=gemma-4-26b-a4b-it`. Google free [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) vary by project and model; use only non-sensitive exercise data on the free tier. Other models may incur usage costs. Set `LLM_PROVIDER=openai`, `OPENAI_API_KEY` and `OPENAI_MODEL=gpt-6-luna` for direct [OpenAI access](https://developers.openai.com/api/docs/models/gpt-6-luna). API usage is paid. `OPENAI_REASONING_EFFORT` defaults to `low`; the generator omits `temperature` unless effort is set to `none`, which not every OpenAI model supports.
+- **No key (default):** leave the keys empty. The pipeline uses the deterministic **extractive**
+  mode, a no-key retrieval baseline that returns the cited context chunks verbatim.
+- **Live generation:** set `LLM_PROVIDER=groq` and `GROQ_API_KEY=<your key>`. `GROQ_MODEL` defaults
+  to `openai/gpt-oss-20b`. Groq is the only live provider this implementation supports. If
+  `LLM_PROVIDER` names another provider *and* that provider's key is set, the pipeline stops
+  with a clear error instead of silently falling back.
+- The `EMBEDDING_*`, `TOP_K`, `MIN_SCORE` and `VECTOR_STORAGE_PATH` entries in `.env.example`
+  belong to the reference solution. This pipeline ignores them and reads `src/config.py`.
 
 > [!CAUTION]
-> Never commit `.env`. It is git-ignored because environment files often hold secrets. Only `.env.example`, with placeholder or default values, belongs in the repository.
+> Never commit `.env`. It is git-ignored because environment files often hold secrets. Only
+> `.env.example`, with placeholder or default values, belongs in the repository.
 
----
+### 3. Models
 
-### 6. Open the Repository in VS Code
+The first run downloads `sentence-transformers/all-MiniLM-L6-v2` and
+`cross-encoder/ms-marco-MiniLM-L-6-v2` from Hugging Face, at the exact revisions pinned in
+`src/config.py`. Both run on CPU. Later runs reuse the Hugging Face cache; set `HF_HUB_OFFLINE=1`
+to make sure nothing is downloaded. Qdrant runs in local mode and needs neither Docker nor an
+account.
 
-> [!NOTE]
-> Make sure you open VS Code from the project root so it automatically detects the environment created by `uv sync`.
-
-Launch VS Code in the project root folder:
+### 4. Open in VS Code (optional)
 
 ```bash
 code .
 ```
 
-If you create a notebook to explore the data, select the Python environment created by `uv sync` as the kernel.
+Open VS Code from the project root so it detects the environment created by `uv sync`.
 
-## Reference Solution
+## Commands
 
-This repository includes a complete local reference implementation in [solution/](solution/).
-Use it to compare implementation choices and expected outputs. It is one way to solve the project, not the required structure for yours.
+| task | command |
+|---|---|
+| Build or rebuild the index from `data/knowledge_base/` (run this first) | `uv run python -m src.indexing rebuild` |
+| Ask a question (prints the full result as JSON) | `uv run python -m src.pipeline ask "How quickly does a password reset link expire?"` |
+| Evaluate, extractive mode | `uv run python -m src.evaluation --cases data/evaluation/calibration.json --mode extractive --output reports/calibration_extractive.md` |
+| Evaluate, live mode (needs `GROQ_API_KEY`) | `uv run python -m src.evaluation --cases data/evaluation/calibration.json --mode live --output reports/calibration_live.md` |
+| Re-render a report from a saved trace and `eval/manual_review.json`, **without calling any model** | `uv run python -m src.evaluation --from-trace reports/final_live.json --output reports/final_live.md` |
+| Run the tests (offline, fake models) | `uv run pytest tests` |
+| Calibration analyses behind the threshold choice | `uv run python -m scripts.calibration_analysis`<br>`uv run python -m scripts.compare_abstention_rules`<br>`uv run python -m scripts.confirm_frozen_retrieval` |
 
-See [solution/README.md](solution/README.md) for how to run it and how its files fit together.
+**How the evaluation works:**
+- **Outputs.** Each evaluation writes a Markdown report and a JSON trace with the same name. The
+  trace holds the full result per case.
+- **Manual faithfulness verdicts.** Live verdicts are read from `eval/manual_review.json` and are
+  only used when their stored `answer_sha256` matches the current answer. Re-running live mode
+  produces new answers, so they would need review again. Use `--from-trace` to rebuild a report
+  instead.
+- **Calibration vs final set.** `questions.json` is the final, held-out set. Tune on
+  `calibration.json` only.
 
-The reference uses Sentence Transformers and Qdrant local mode. The first semantic run downloads MiniLM; later runs can reuse its Hugging Face cache. The model revision is pinned and runs on CPU. Qdrant local mode needs neither Docker nor an account.
+## Repository layout
 
-## References & Further Reading
+| path | contents |
+|---|---|
+| [src/config.py](src/config.py) | Frozen retrieval settings (models + revisions, pool, k, R) |
+| [src/ingestion.py](src/ingestion.py) | Load Markdown, paragraph chunking, chunk metadata |
+| [src/indexing.py](src/indexing.py) | Embeddings, Qdrant collection, `search()`, `rebuild` command, manifest |
+| [src/retrieval.py](src/retrieval.py) | Cosine candidates → rerank → top 3 → abstention rule B (rules A/C kept as calibration evidence) |
+| [src/guardrails.py](src/guardrails.py) | Injection patterns (question + retrieved chunks), citation, leak and fallback checks |
+| [src/generation.py](src/generation.py) | Prompts, extractive baseline, Groq generator, mode selection |
+| [src/pipeline.py](src/pipeline.py) | `answer(question)` → one `Result`; `ask` command |
+| [src/evaluation.py](src/evaluation.py) | Metrics, rubrics, report rendering, `--from-trace` |
+| [scripts/](scripts/) | Calibration analyses used to choose k and the abstention rule |
+| [tests/](tests/) | Offline tests for every stage (fake embedder, reranker and generator) |
+| [reports/](reports/) | [evaluation_report.md](reports/evaluation_report.md), calibration and final reports with JSON traces, [notes/](reports/notes/) |
+| [eval/manual_review.json](eval/manual_review.json) | Manual faithfulness verdicts with answer hashes |
+| [data/knowledge_base/](data/knowledge_base/) | Approved source documents (unchanged) |
+| [data/evaluation/](data/evaluation/) | `calibration.json` (tuning) and `questions.json` (final, unchanged) |
+| `storage/` | Generated Qdrant index and `manifest.json` (git-ignored; rebuild with the command above) |
+| [solution/](solution/README.md) | solution/ is the reference implementation provided with the course template. This project does not use or import it; our implementation is in src/. |
+
+## References & further reading
 
 - [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401) - Lewis et al., 2020
 - [Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks](https://arxiv.org/abs/1908.10084) - Reimers and Gurevych, 2019
