@@ -10,10 +10,9 @@ import click
 from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, PointStruct, VectorParams
 
+from src.config import EMBEDDING_MODEL, EMBEDDING_REVISION
 from src.ingestion import KNOWLEDGE_BASE_DIR, MAX_WORDS, OVERLAP, Chunk, load_chunks
 
-EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
-EMBEDDING_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 COLLECTION = "knowledge_base"
 DISTANCE = Distance.COSINE
 STORAGE_DIR = Path(__file__).resolve().parent.parent / "storage"
